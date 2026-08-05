@@ -21,6 +21,7 @@ import {
   canManageFinancialFields,
   getCurrentPlatformRole,
 } from "@/lib/permissions";
+import { formatPackageDisplayName } from "@/lib/package-display";
 
 type CourseRunsPageProps = {
   searchParams?: Promise<{
@@ -238,19 +239,19 @@ export default async function CourseRunsPage({
     city: cityFilter || undefined,
     course: packageCode
       ? {
-          package: {
-            code: packageCode,
-          },
-        }
+        package: {
+          code: packageCode,
+        },
+      }
       : undefined,
     OR: searchTerm
       ? [
-          { runCode: { contains: searchTerm, mode: "insensitive" } },
-          { course: { nameAr: { contains: searchTerm, mode: "insensitive" } } },
-          { course: { nameEn: { contains: searchTerm, mode: "insensitive" } } },
-          { provider: { nameAr: { contains: searchTerm, mode: "insensitive" } } },
-          { provider: { nameEn: { contains: searchTerm, mode: "insensitive" } } },
-        ]
+        { runCode: { contains: searchTerm, mode: "insensitive" } },
+        { course: { nameAr: { contains: searchTerm, mode: "insensitive" } } },
+        { course: { nameEn: { contains: searchTerm, mode: "insensitive" } } },
+        { provider: { nameAr: { contains: searchTerm, mode: "insensitive" } } },
+        { provider: { nameEn: { contains: searchTerm, mode: "insensitive" } } },
+      ]
       : undefined,
   };
 
@@ -362,8 +363,8 @@ export default async function CourseRunsPage({
       });
       const locationLabel = run.city
         ? localeText.courseRuns.trainingCities[
-            run.city as keyof typeof localeText.courseRuns.trainingCities
-          ]
+        run.city as keyof typeof localeText.courseRuns.trainingCities
+        ]
         : "-";
       const courseLabel =
         locale === "ar"
@@ -383,7 +384,7 @@ export default async function CourseRunsPage({
         displayStatus,
         statusLabel:
           localeText.courseRunStatuses[
-            displayStatus as keyof typeof localeText.courseRunStatuses
+          displayStatus as keyof typeof localeText.courseRunStatuses
           ],
       };
     })
@@ -416,7 +417,7 @@ export default async function CourseRunsPage({
             ? left.courseLabel
             : sortKey === "status"
               ? left.statusLabel
-            : left.training.trainingCode;
+              : left.training.trainingCode;
       const rightValue =
         sortKey === "location"
           ? right.locationLabel
@@ -424,7 +425,7 @@ export default async function CourseRunsPage({
             ? right.courseLabel
             : sortKey === "status"
               ? right.statusLabel
-            : right.training.trainingCode;
+              : right.training.trainingCode;
 
       return sortDirection === "asc"
         ? leftValue.localeCompare(rightValue, locale)
@@ -487,7 +488,7 @@ export default async function CourseRunsPage({
               <option value="">{localeText.courseRuns.allPackages}</option>
               {packages.map((item) => (
                 <option key={item.id} value={item.code}>
-                  {item.nameEn || item.nameAr}
+                  {formatPackageDisplayName(item, locale)}
                 </option>
               ))}
             </select>
@@ -525,7 +526,7 @@ export default async function CourseRunsPage({
                 <option key={city} value={city}>
                   {
                     localeText.courseRuns.trainingCities[
-                      city as keyof typeof localeText.courseRuns.trainingCities
+                    city as keyof typeof localeText.courseRuns.trainingCities
                     ]
                   }
                 </option>
@@ -880,7 +881,7 @@ export default async function CourseRunsPage({
                       <option key={city} value={city}>
                         {
                           localeText.courseRuns.trainingCities[
-                            city as keyof typeof localeText.courseRuns.trainingCities
+                          city as keyof typeof localeText.courseRuns.trainingCities
                           ]
                         }
                       </option>
