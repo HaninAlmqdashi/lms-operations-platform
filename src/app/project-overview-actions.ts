@@ -20,14 +20,12 @@ const summaryFields = new Set<ProjectSummaryField>([
   "totalProjectValue",
   "totalProjectInvoices",
   "totalCollectedValue",
-  "remainingUnbilledValue",
 ]);
 
 const financialSummaryFields = new Set<ProjectSummaryField>([
   "totalProjectValue",
   "totalProjectInvoices",
   "totalCollectedValue",
-  "remainingUnbilledValue",
 ]);
 
 function normalizeText(value: FormDataEntryValue | null) {
