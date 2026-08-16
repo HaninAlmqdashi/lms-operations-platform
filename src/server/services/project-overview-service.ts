@@ -10,8 +10,8 @@ export type ProjectSummaryField =
   | "actualProgress"
   | "totalProjectValue"
   | "totalProjectInvoices"
-  | "totalCollectedValue"
-  | "remainingUnbilledValue";
+  | "totalCollectedValue";
+  
 
 const summarySingletonKey = "ACTIVE";
 
@@ -28,11 +28,39 @@ const defaultSummary = {
 };
 
 export async function getProjectSummary() {
-  return db.projectSummary.upsert({
+  const summary = await db.projectSummary.upsert({
     where: { singletonKey: summarySingletonKey },
     create: defaultSummary,
     update: {},
   });
+  const remainingUnbilledValue = summary.totalProjectValue
+    .minus(summary.totalProjectInvoices);
+
+  return {
+    ...summary,
+    remainingUnbilledValue,
+  };
+}
+export async function recalculateRemainingUnbilledValue() {
+  const summary = await db.projectSummary.findUnique({
+    where: { singletonKey: summarySingletonKey },
+  });
+
+  if (!summary) {
+    throw new Error("Project summary not found");
+  }
+
+  const remainingUnbilledValue = summary.totalProjectValue
+    .minus(summary.totalProjectInvoices);
+
+  await db.projectSummary.update({
+    where: { singletonKey: summarySingletonKey },
+    data: {
+      remainingUnbilledValue,
+    },
+  });
+
+  return remainingUnbilledValue;
 }
 
 export async function getProjectDetails() {
@@ -58,12 +86,18 @@ export async function updateProjectSummaryField(input: {
 }) {
   await getProjectSummary();
 
-  return db.projectSummary.update({
+  const result = await db.projectSummary.update({
     where: { singletonKey: summarySingletonKey },
     data: {
       [input.field]: input.value,
     },
   });
+
+  if (input.field === "totalProjectValue" || input.field === "totalProjectInvoices") {
+    await recalculateRemainingUnbilledValue();
+  }
+
+  return result;
 }
 
 export async function createActivity(input: {

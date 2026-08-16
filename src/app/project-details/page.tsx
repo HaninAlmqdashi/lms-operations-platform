@@ -386,17 +386,14 @@ function ProjectSummaryEditSection({
               min={0}
               step="0.01"
             />
-            <ProjectSummaryField
-              label={localeText.projectOverview.remainingUnbilledValue}
-              field="remainingUnbilledValue"
-              inputType="number"
-              inputValue={String(decimalToNumber(summary.remainingUnbilledValue))}
-              displayValue={formatCurrency(summary.remainingUnbilledValue, numberLocale)}
-              localeText={localeText}
-              editable={canEditOps}
-              min={0}
-              step="0.01"
-            />
+            <div className="jawraa-subcard p-4">
+              <p className="text-sm font-semibold text-[var(--ink-soft)]">
+                {localeText.projectOverview.remainingUnbilledValue}
+              </p>
+              <p className="mt-2 text-xl font-bold text-[var(--ink-strong)]">
+                {formatCurrency(summary.remainingUnbilledValue, numberLocale)}
+              </p>
+            </div>
           </>
         ) : null}
       </div>
