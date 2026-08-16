@@ -440,23 +440,38 @@ export default async function CourseRunsPage({
 
   return (
     <div className="space-y-6">
-      <section className="panel-surface">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="eyebrow">{localeText.courseRuns.eyebrow}</p>
-            <h2 className="section-title">{localeText.courseRuns.title}</h2>
-            <p className="section-copy">{localeText.courseRuns.description}</p>
-          </div>
-          {canCreate ? (
-            <Link
-              href="/trainings?panel=create"
-              className="primary-button w-full sm:w-auto"
-            >
-              {uiText.addButton}
-            </Link>
-          ) : null}
-        </div>
-      </section>
+     <section className="panel-surface">
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <p className="eyebrow">{localeText.courseRuns.eyebrow}</p>
+      <h2 className="section-title">{localeText.courseRuns.title}</h2>
+      <p className="section-copy">{localeText.courseRuns.description}</p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      <Link
+        href={`/api/trainings/export${searchTerm || packageCode || courseId || poId || cityFilter || statusFilter ? `?${new URLSearchParams({
+          ...(searchTerm ? { q: searchTerm } : {}),
+          ...(packageCode ? { package: packageCode } : {}),
+          ...(courseId ? { course: courseId } : {}),
+          ...(poId ? { po: poId } : {}),
+          ...(cityFilter ? { city: cityFilter } : {}),
+          ...(statusFilter ? { status: statusFilter } : {}),
+        }).toString()}` : ""}`}
+        className="primary-button"
+      >
+        {localeText.buttons.exportExcel}
+      </Link>
+      {canCreate ? (
+        <Link
+          href="/trainings?panel=create"
+          className="primary-button w-full sm:w-auto"
+        >
+          {uiText.addButton}
+        </Link>
+      ) : null}
+    </div>
+  </div>
+</section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <RunMetric title={localeText.courseRuns.totalRuns} value={formatNumber(totalRuns, numberLocale)} />
