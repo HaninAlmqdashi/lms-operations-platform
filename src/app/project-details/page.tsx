@@ -339,18 +339,14 @@ function ProjectSummaryEditSection({
           max={100}
           step="0.01"
         />
-        <ProjectSummaryField
-          label={localeText.projectOverview.actualProgress}
-          field="actualProgress"
-          inputType="number"
-          inputValue={String(decimalToNumber(summary.actualProgress))}
-          displayValue={formatPercent(summary.actualProgress, numberLocale)}
-          localeText={localeText}
-          editable={canEditOps}
-          min={0}
-          max={100}
-          step="0.01"
-        />
+        <div className="jawraa-subcard p-4">
+          <p className="text-sm font-semibold text-[var(--ink-soft)]">
+            {localeText.projectOverview.actualProgress}
+          </p>
+          <p className="mt-2 text-xl font-bold text-[var(--ink-strong)]">
+            {formatPercent(summary.actualProgress, numberLocale)}
+          </p>
+        </div>
         {canSeeFinancials ? (
           <>
             <ProjectSummaryField

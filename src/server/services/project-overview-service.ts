@@ -7,11 +7,11 @@ export type ProjectSummaryField =
   | "startDate"
   | "expectedEndDate"
   | "baselineProgress"
-  | "actualProgress"
   | "totalProjectValue"
   | "totalProjectInvoices"
   | "totalCollectedValue";
-  
+//actualProgress ← AUTO-CALCULATED
+//remainingUnbilledValue ← AUTO-CALCULATED
 
 const summarySingletonKey = "ACTIVE";
 
@@ -33,12 +33,28 @@ export async function getProjectSummary() {
     create: defaultSummary,
     update: {},
   });
+
+  const seatTotals = await db.courseRun.aggregate({
+    _sum: {
+      plannedSeats: true,
+      confirmedSeats: true,
+    },
+  });
+
+  const totalCommitted = seatTotals._sum.plannedSeats ?? 0;
+  const totalDelivered = seatTotals._sum.confirmedSeats ?? 0;
+
+  const actualProgress = totalCommitted > 0
+    ? new Prisma.Decimal((totalDelivered / totalCommitted) * 100)
+    : new Prisma.Decimal(0);
+
   const remainingUnbilledValue = summary.totalProjectValue
     .minus(summary.totalProjectInvoices);
 
   return {
     ...summary,
-    remainingUnbilledValue,
+    actualProgress,       
+    remainingUnbilledValue, 
   };
 }
 export async function recalculateRemainingUnbilledValue() {

@@ -16,10 +16,11 @@ const summaryFields = new Set<ProjectSummaryField>([
   "startDate",
   "expectedEndDate",
   "baselineProgress",
-  "actualProgress",
+  //"actualProgress",
   "totalProjectValue",
   "totalProjectInvoices",
   "totalCollectedValue",
+  //"remainingUnbilledValue",
 ]);
 
 const financialSummaryFields = new Set<ProjectSummaryField>([
@@ -112,7 +113,7 @@ export async function updateProjectSummaryField(formData: FormData) {
 
   if (field === "startDate" || field === "expectedEndDate") {
     parsedValue = parseRequiredDate(value, "Please enter a valid date.");
-  } else if (field === "baselineProgress" || field === "actualProgress") {
+  } else if (field === "baselineProgress") {
     parsedValue = parsePercentage(value);
   } else {
     parsedValue = parseDecimal(value, "Please enter a valid number.");
