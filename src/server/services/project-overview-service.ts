@@ -6,12 +6,43 @@ import { db } from "@/lib/db";
 export type ProjectSummaryField =
   | "startDate"
   | "expectedEndDate"
-  | "baselineProgress"
   | "totalProjectValue"
   | "totalProjectInvoices"
   | "totalCollectedValue";
 //actualProgress ← AUTO-CALCULATED
-//remainingUnbilledValue ← AUTO-CALCULATED
+//remainingUnbilledValue ← AUTO-CALCULATE
+//baselineProgress ← AUTO-CALCULATE
+
+function calculateBaselineProgress(
+  startDate: Date | null,
+  expectedEndDate: Date | null
+): Prisma.Decimal {
+  if (!startDate || !expectedEndDate) {
+    return new Prisma.Decimal(0);
+  }
+
+  const now = new Date();
+  const start = new Date(startDate);
+  const end = new Date(expectedEndDate);
+
+  if (now < start) {
+    return new Prisma.Decimal(0);
+  }
+
+  if (now > end) {
+    return new Prisma.Decimal(100);
+  }
+
+  const totalDays = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+  const daysElapsed = (now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+
+  if (totalDays <= 0) {
+    return new Prisma.Decimal(0);
+  }
+
+  const progress = (daysElapsed / totalDays) * 100;
+  return new Prisma.Decimal(Math.min(progress, 100));
+}
 
 const summarySingletonKey = "ACTIVE";
 
@@ -34,6 +65,12 @@ export async function getProjectSummary() {
     update: {},
   });
 
+  const baselineProgress = calculateBaselineProgress(
+    summary.startDate,
+    summary.expectedEndDate
+  );
+
+
   const seatTotals = await db.courseRun.aggregate({
     _sum: {
       plannedSeats: true,
@@ -48,13 +85,16 @@ export async function getProjectSummary() {
     ? new Prisma.Decimal((totalDelivered / totalCommitted) * 100)
     : new Prisma.Decimal(0);
 
+
   const remainingUnbilledValue = summary.totalProjectValue
     .minus(summary.totalProjectInvoices);
 
+
   return {
     ...summary,
-    actualProgress,       
-    remainingUnbilledValue, 
+    baselineProgress,        // ← AUTO-CALCULATED
+    actualProgress,          // ← AUTO-CALCULATED
+    remainingUnbilledValue,  // ← AUTO-CALCULATED
   };
 }
 export async function recalculateRemainingUnbilledValue() {
